@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>G1 - Nano German test</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 980px; margin: 24px auto; padding: 0 16px; }
+      button { padding: 8px 14px; margin: 4px 6px 4px 0; font-size: 15px; }
+      pre { background: #f4f4f4; padding: 8px; overflow: auto; max-height: 280px; font-size: 12px; }
+      table { border-collapse: collapse; margin-top: 12px; }
+      td, th { border: 1px solid #bbb; padding: 4px 8px; font-size: 14px; }
+      #summary { font-weight: 600; margin-top: 12px; }
+    </style>
+  </head>
+  <body>
+    <h1>G1: can Gemini Nano read German letters?</h1>
+    <p>
+      Uses only the five fictional sample letters. Everything runs inside this tab; nothing is sent anywhere.
+      Step 2 downloads Chrome's built-in model the first time (a few GB), so only click it if you agree.
+    </p>
+    <button id="check">1. Check Nano</button>
+    <button id="download">2. Download / start the model (your click)</button>
+    <button id="run">3. Run all 5 letters (raw and masked)</button>
+    <p id="status">...</p>
+    <p id="progress"></p>
+    <p id="summary"></p>
+    <table>
+      <thead>
+        <tr><th>Letter</th><th>Mode</th><th>Seconds</th><th>Deadline</th><th>Amount</th><th>Dates found</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <h3>Raw model output</h3>
+    <pre id="log"></pre>
+    <script type="module" src="/src/g1.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,59 @@
+import type { NanoAvailability } from '../lib/nano';
+import type { RouterErrorCode } from '../lib/router';
+
+export interface ErrorCopy {
+  title: string;
+  body: string;
+}
+
+/** Error text comes from this map, keyed by code. Each message says what happened and what to do. */
+export const ERROR_COPY: Record<RouterErrorCode, ErrorCopy> = {
+  'no-on-device-model': {
+    title: 'The on-device model is not ready',
+    body: 'Download it once with the button at the top (a few GB). It runs on this device, so the letter does not leave it.',
+  },
+  'cloud-not-configured': {
+    title: 'The cloud is not set up in this build',
+    body: 'Reading on your device still works once the model is downloaded.',
+  },
+  offline: {
+    title: 'You are offline',
+    body: 'Reading on your device works offline once the model is downloaded. Cloud help needs a connection.',
+  },
+  quota: {
+    title: 'The free cloud quota is used up for now',
+    body: 'Try again later. Reading on your device does not use the quota.',
+  },
+  'app-check': {
+    title: 'The cloud refused this browser',
+    body: 'The security check (App Check) did not pass. Reload the page and try again.',
+  },
+  'bad-answer': {
+    title: 'The answer did not have the expected shape',
+    body: 'Nothing was lost. Try again; a shorter letter text can help.',
+  },
+  timeout: {
+    title: 'This took too long',
+    body: 'The step was stopped. Try again.',
+  },
+  'cloud-failed': {
+    title: 'The cloud request failed',
+    body: 'Try again in a moment.',
+  },
+};
+
+/** True when there is nothing the reader can press to fix this error (no model to download, no cloud). */
+export function isDeadEnd(code: RouterErrorCode, nano: NanoAvailability): boolean {
+  return code === 'no-on-device-model' && nano !== 'downloadable' && nano !== 'downloading';
+}
+
+/** The text for an error; "no on-device model" reads differently when the browser cannot download one at all. */
+export function errorCopy(code: RouterErrorCode, nano: NanoAvailability): ErrorCopy {
+  if (isDeadEnd(code, nano)) {
+    return {
+      title: 'This browser cannot run the AI on your device',
+      body: 'Use Chrome on a desktop computer (version 139 or newer). Reading with the cloud needs this build to be set up with Firebase. Nothing was sent anywhere.',
+    };
+  }
+  return ERROR_COPY[code];
+}

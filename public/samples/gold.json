@@ -1,0 +1,122 @@
+{
+  "note": "All five letters are SYNTHETIC. Names, numbers, IBAN, addresses and authorities are fictional or public example values. Do not put real letters in this folder. Gold answers were written by hand from the letter text. must_mask kinds: structured = IDs, IBAN, phone, e-mail; own_person / own_address = the reader of the letter; third_party = other people named in the letter (the sender, a clerk).",
+  "letters": [
+    {
+      "file": "L1_auslaenderbehoerde.txt",
+      "letter_type": "authority_request_for_documents",
+      "sender_type": "immigration office",
+      "action_required": "Submit study certificate, proof of health insurance, proof of financing",
+      "deadlines": [{ "date": "2026-12-15", "what": "submit the three documents" }],
+      "other_dates": [{ "date": "2026-12-31", "what": "current residence permit is valid until" }],
+      "amounts": [],
+      "objection_period": null,
+      "consequence_in_letter": "decision based on the file if documents are late",
+      "must_mask": [
+        { "text": "ABH-2026-004711", "kind": "structured" },
+        { "text": "1234567890", "kind": "structured" },
+        { "text": "05261 000000", "kind": "structured" },
+        { "text": "abh@musterkreis.example", "kind": "structured" },
+        { "text": "Ananya Rao-Beispiel", "kind": "own_person" },
+        { "text": "Rao-Beispiel", "kind": "own_person" },
+        { "text": "Ananya", "kind": "own_person" },
+        { "text": "Beispielweg 7", "kind": "own_address" },
+        { "text": "32657 Lemgo", "kind": "own_address" }
+      ]
+    },
+    {
+      "file": "L2_krankenkasse_bescheid.txt",
+      "letter_type": "contribution_notice_with_appeal_info",
+      "sender_type": "health insurer",
+      "action_required": "Pay the total contribution",
+      "deadlines": [{ "date": "2026-12-10", "what": "pay 814,20 EUR" }],
+      "other_dates": [],
+      "amounts": [
+        { "amount": 814.2, "currency": "EUR", "what": "total contribution 01.10.2026-31.03.2027" },
+        { "amount": 135.7, "currency": "EUR", "what": "monthly contribution" }
+      ],
+      "objection_period": "one month after the notice is announced (Bekanntgabe)",
+      "consequence_in_letter": "late payment surcharges (Säumniszuschläge)",
+      "must_mask": [
+        { "text": "A123456789", "kind": "structured" },
+        { "text": "DE89 3704 0044 0532 0130 00", "kind": "structured" },
+        { "text": "Daniel Beispielmann", "kind": "own_person" },
+        { "text": "Beispielmann", "kind": "own_person" },
+        { "text": "Daniel", "kind": "own_person" },
+        { "text": "Hauptstraße 21 b", "kind": "own_address" },
+        { "text": "32657 Lemgo", "kind": "own_address" }
+      ]
+    },
+    {
+      "file": "L3_rundfunkbeitrag_erinnerung.txt",
+      "letter_type": "payment_reminder",
+      "sender_type": "broadcasting contribution service",
+      "action_required": "Pay the open amount, or apply for exemption if receiving BAföG",
+      "deadlines": [{ "date": "2026-12-09", "what": "pay 55,08 EUR" }],
+      "other_dates": [],
+      "amounts": [
+        { "amount": 55.08, "currency": "EUR", "what": "open amount Oct-Dec 2026" },
+        { "amount": 8.0, "currency": "EUR", "what": "late surcharge if not paid" }
+      ],
+      "objection_period": null,
+      "consequence_in_letter": "late surcharge of 8,00 EUR and a formal notice (Bescheid)",
+      "must_mask": [
+        { "text": "123 456 789", "kind": "structured" },
+        { "text": "0221 000000", "kind": "structured" },
+        { "text": "service@beitragsservice.example", "kind": "structured" },
+        { "text": "Priya Beispiel", "kind": "own_person" },
+        { "text": "Priya", "kind": "own_person" },
+        { "text": "Lindenallee 3", "kind": "own_address" },
+        { "text": "Zimmer 214", "kind": "own_address" },
+        { "text": "32657 Lemgo", "kind": "own_address" }
+      ]
+    },
+    {
+      "file": "L4_hochschule_rueckmeldung.txt",
+      "letter_type": "re_registration_notice",
+      "sender_type": "university",
+      "action_required": "Pay the semester fee to re-register for summer semester 2027",
+      "deadlines": [{ "date": "2027-02-15", "what": "pay 312,50 EUR and complete re-registration" }],
+      "other_dates": [],
+      "amounts": [{ "amount": 312.5, "currency": "EUR", "what": "semester fee" }],
+      "objection_period": null,
+      "consequence_in_letter": "de-registration (Exmatrikulation) if not re-registered in time",
+      "must_mask": [
+        { "text": "7654321", "kind": "structured" },
+        { "text": "DE89 3704 0044 0532 0130 00", "kind": "structured" },
+        { "text": "Kabir Beispielsohn", "kind": "own_person" },
+        { "text": "Beispielsohn", "kind": "own_person" },
+        { "text": "Kabir", "kind": "own_person" },
+        { "text": "Am Markt 5", "kind": "own_address" },
+        { "text": "32657 Lemgo", "kind": "own_address" }
+      ]
+    },
+    {
+      "file": "L5_vermieter_nebenkosten.txt",
+      "letter_type": "utility_cost_statement",
+      "sender_type": "landlord",
+      "action_required": "Pay the additional payment",
+      "deadlines": [{ "date": "2026-12-31", "what": "pay 386,12 EUR" }],
+      "other_dates": [],
+      "amounts": [
+        { "amount": 386.12, "currency": "EUR", "what": "additional payment" },
+        { "amount": 1826.12, "currency": "EUR", "what": "actual costs 2025" },
+        { "amount": 1440.0, "currency": "EUR", "what": "advance payments made" }
+      ],
+      "objection_period": "twelve months after receipt of the statement (objections must be in writing)",
+      "consequence_in_letter": null,
+      "must_mask": [
+        { "text": "DE89 3704 0044 0532 0130 00", "kind": "structured" },
+        { "text": "05261 000111", "kind": "structured" },
+        { "text": "Meera Beispieltochter", "kind": "own_person" },
+        { "text": "Beispieltochter", "kind": "own_person" },
+        { "text": "Meera", "kind": "own_person" },
+        { "text": "Lindenallee 3", "kind": "own_address" },
+        { "text": "Zimmer 108", "kind": "own_address" },
+        { "text": "32657 Lemgo", "kind": "own_address" },
+        { "text": "Hans Vermieter-Beispiel", "kind": "third_party" },
+        { "text": "Vermieter-Beispiel", "kind": "third_party" },
+        { "text": "Hans", "kind": "third_party" }
+      ]
+    }
+  ]
+}

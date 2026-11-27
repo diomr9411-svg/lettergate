@@ -1,0 +1,33 @@
+Kreisverwaltung Musterkreis
+Ausländerbehörde
+Beispielplatz 1
+99999 Musterstadt
+
+Frau
+Ananya Rao-Beispiel
+Beispielweg 7
+32657 Lemgo
+
+Aktenzeichen: ABH-2026-004711
+Musterstadt, 18.11.2026
+
+Ihr Antrag auf Verlängerung der Aufenthaltserlaubnis zum Zweck des Studiums
+AZR-Nummer: 1234567890
+
+Sehr geehrte Frau Rao-Beispiel,
+
+zur Bearbeitung Ihres Antrags benötigen wir noch folgende Unterlagen:
+
+1. eine aktuelle Studienbescheinigung der Hochschule,
+2. einen Nachweis über eine bestehende Krankenversicherung,
+3. einen Nachweis über die Sicherung Ihres Lebensunterhalts (z. B. Sperrkonto).
+
+Bitte reichen Sie die Unterlagen bis spätestens 15.12.2026 bei uns ein. Sie können sie per Post schicken oder zu den Sprechzeiten (dienstags und donnerstags, 08:30 bis 12:00 Uhr) abgeben. Liegen die Unterlagen nicht rechtzeitig vor, müssen wir nach Aktenlage entscheiden.
+
+Ihre aktuelle Aufenthaltserlaubnis ist gültig bis zum 31.12.2026.
+
+Bei Rückfragen erreichen Sie Frau Muster unter 05261 000000 oder per E-Mail unter abh@musterkreis.example.
+
+Mit freundlichen Grüßen
+Im Auftrag
+K. Muster

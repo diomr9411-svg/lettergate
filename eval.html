@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LetterGate evaluation</title>
+  </head>
+  <body>
+    <main class="page">
+      <section class="card" aria-labelledby="eval-title">
+        <h1 class="page-title" id="eval-title">LetterGate evaluation</h1>
+        <p>
+          Runs the real pipeline on the five fictional sample letters and scores it against
+          <code>public/samples/gold.json</code>. Needs Chrome with the on-device model ready. Keep this tab in front
+          while it runs (Chrome pauses background tabs).
+        </p>
+        <div class="row">
+          <button type="button" class="button button--primary" id="run">Run the evaluation</button>
+        </div>
+        <p id="progress" role="status"></p>
+        <p id="summary" class="fact__value"></p>
+        <ul class="item-list" id="rows"></ul>
+        <details>
+          <summary>Raw results (JSON)</summary>
+          <pre id="json"></pre>
+        </details>
+      </section>
+    </main>
+    <script type="module" src="/src/eval.ts"></script>
+  </body>
+</html>

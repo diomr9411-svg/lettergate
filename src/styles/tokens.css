@@ -1,0 +1,159 @@
+/*
+ * tokens.css - the ONLY file that may contain colours and pixel values.
+ * Everything else uses these variables (checked by `npm run check:ui`).
+ * Light and dark come from one declaration each, using light-dark().
+ */
+
+:root {
+  /* ---------- palette: 23 colours + white ---------- */
+  --white: #ffffff;
+
+  --primary-50: #eef4ff;
+  --primary-100: #dce7ff;
+  --primary-200: #b9cfff;
+  --primary-300: #8db0ff;
+  --primary-400: #5b8bfa;
+  --primary-500: #386cf5;
+  --primary-600: #2453d6;
+  --primary-700: #1d42ad;
+  --primary-800: #1a3787;
+  --primary-900: #172e66;
+
+  --neutral-50: #f8f8f9;
+  --neutral-100: #f0f0f2;
+  --neutral-200: #e3e3e7;
+  --neutral-300: #cdcdd3;
+  --neutral-400: #a3a3ac;
+  --neutral-500: #75757f;
+  --neutral-600: #5d5d66;
+  --neutral-700: #45454d;
+  --neutral-800: #2c2c32;
+  --neutral-900: #18181c;
+
+  --success-100: #d9f5e5;
+  --success-500: #1e9e5a;
+  --success-700: #137442;
+  --warning-100: #fff1d6;
+  --warning-500: #e39a12;
+  --warning-700: #9c6200;
+  --error-100: #fdE2e2;
+  --error-500: #dd3636;
+  --error-700: #a82424;
+
+  /* ---------- roles (screens use these, never a shade) ---------- */
+  color-scheme: light dark;
+
+  --canvas: light-dark(var(--neutral-50), var(--neutral-900));
+  --surface: light-dark(var(--white), var(--neutral-800));
+  --raised: light-dark(var(--neutral-100), var(--neutral-700));
+  --border: light-dark(var(--neutral-200), var(--neutral-700));
+  --border-strong: light-dark(var(--neutral-300), var(--neutral-600));
+  --text: light-dark(var(--neutral-900), var(--neutral-50));
+  --text-muted: light-dark(var(--neutral-600), var(--neutral-300));
+  --texture: light-dark(var(--neutral-300), var(--neutral-700));
+
+  --primary: light-dark(var(--primary-500), var(--primary-400));
+  --primary-hover: light-dark(var(--primary-600), var(--primary-300));
+  --primary-pressed: light-dark(var(--primary-700), var(--primary-200));
+  --on-primary: light-dark(var(--white), var(--neutral-900));
+  --primary-soft: light-dark(var(--primary-50), var(--primary-900));
+  --on-primary-soft: light-dark(var(--primary-800), var(--primary-100));
+  --link: light-dark(var(--primary-600), var(--primary-300));
+  --ring: light-dark(var(--primary-500), var(--primary-300));
+
+  --success-ground: light-dark(var(--success-100), color-mix(in srgb, var(--success-500) 20%, var(--neutral-900)));
+  --success-text: light-dark(var(--success-700), var(--success-100));
+  --warning-ground: light-dark(var(--warning-100), color-mix(in srgb, var(--warning-500) 20%, var(--neutral-900)));
+  --warning-text: light-dark(var(--warning-700), var(--warning-100));
+  --error-ground: light-dark(var(--error-100), color-mix(in srgb, var(--error-500) 20%, var(--neutral-900)));
+  --error-text: light-dark(var(--error-700), var(--error-100));
+
+  /* ---------- type ---------- */
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  --text-2xs: 11px;
+  --leading-2xs: 16px;
+  --text-xs: 12px;
+  --leading-xs: 16px;
+  --text-meta: 13px;
+  --leading-meta: 18px;
+  --text-sm: 14px;
+  --leading-sm: 20px;
+  --text-body: 16px;
+  --leading-body: 24px;
+  --text-lg: 18px;
+  --leading-lg: 28px;
+  --text-xl: 20px;
+  --leading-xl: 28px;
+  --text-2xl: 24px;
+  --leading-2xl: 32px;
+
+  /* ---------- spacing: one 4px rhythm; roomy values for a non-dense product ---------- */
+  --space-hair: 2px;
+  --space-tight: 4px;
+  --space-item: 8px;
+  --space-group: 12px;
+  --space-section: 20px;
+  --space-page: 32px;
+  --space-card: 20px;
+  --gutter: 16px;
+
+  /* ---------- sizes ---------- */
+  --size-control: 44px;
+  --size-icon: 16px;
+  --size-icon-lg: 20px;
+  --size-meter: 8px;
+  --size-preview: 320px;
+  --size-input: 280px;
+  --size-popover: 480px;
+  --size-header: 72px;
+  --page-max: 1920px;
+  --texture-step: 24px;
+  --texture-dot: 1px;
+
+  /* ---------- radius and elevation ---------- */
+  --radius-control: 6px;
+  --radius-pill: 4px;
+  --radius-alert: 8px;
+  --radius-mark: 3px;
+  --elev-md: 0 4px 16px color-mix(in srgb, var(--neutral-900) 18%, transparent);
+
+  /* ---------- motion: nothing else is ever written ---------- */
+  --speed-instant: 0ms;
+  --speed-fast: 120ms;
+  --speed-base: 180ms;
+  --speed-slow: 240ms;
+  --speed-exit: 120ms;
+  --speed-loader: 1200ms;
+  --speed-skeleton: 1600ms;
+  --ease-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --loader-delay: 250ms;
+
+  /* ---------- layers ---------- */
+  --layer-sticky: 10;
+  --layer-popover: 40;
+  --layer-skip: 60;
+
+  --disabled-opacity: 0.5;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: 24px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --gutter: 32px;
+  }
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
