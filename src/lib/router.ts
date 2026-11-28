@@ -120,6 +120,31 @@ export async function prepareOnDevice(onProgress: (share: number) => void): Prom
   session.destroy();
 }
 
+let warmedUp = false;
+
+/**
+ * Loads Chrome's on-device model into memory ahead of the first read. The first read after the model has been idle was
+ * 70 to 107 s on the author's 2015 laptop against 31 s when it was already loaded (28 Nov 2026), so this runs while the
+ * reader is still choosing a letter. It sends no letter text (a one-word prompt) and ignores every failure: it is only
+ * a speed-up. Runs at most once per page.
+ */
+export async function prewarmOnDevice(): Promise<void> {
+  const nano = getNano();
+  if (warmedUp || !nano) return;
+  warmedUp = true;
+  try {
+    if ((await onDeviceStatus()) !== 'available') return;
+    const session = await nano.create({ ...ON_DEVICE_OPTIONS });
+    try {
+      await session.prompt('Answer with one word: OK');
+    } finally {
+      session.destroy();
+    }
+  } catch {
+    /* warming up is optional */
+  }
+}
+
 /** Runs one on-device prompt with Chrome's built-in model directly (used when there is no Firebase config). */
 async function promptNano(system: string, prompt: string, schema: object): Promise<string> {
   const nano = getNano();

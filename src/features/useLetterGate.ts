@@ -10,6 +10,7 @@ import {
   deepHelp,
   onDeviceStatus,
   prepareOnDevice,
+  prewarmOnDevice,
   readOnDevice,
   readWithCloud,
   RouterError,
@@ -81,6 +82,11 @@ export function useLetterGate() {
   }, []);
 
   const readMode: ReadMode = nano === 'available' ? 'device' : 'cloud';
+
+  // Load the on-device model in the background while the reader picks or pastes a letter (see prewarmOnDevice).
+  useEffect(() => {
+    if (nano === 'available') void prewarmOnDevice();
+  }, [nano]);
 
   const reset = () => {
     runId.current++;
