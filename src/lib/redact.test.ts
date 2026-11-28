@@ -96,3 +96,20 @@ describe('single rules', () => {
     expect(r.masked).toBe('Mail [EMAIL_1] und [EMAIL_2].');
   });
 });
+
+describe('text copied from Word or a PDF', () => {
+  it('does not crash on private-use characters such as the bullet U+F0B7 (they used to be mistaken for internal markers)', () => {
+    const text = 'Bitte bringen Sie mit:\n\u{F0B7} Pass\n\u{F0B7} Foto\n\u{E150} Herr Max Mustermann, Beispielweg 7';
+    const out = redact(text);
+    expect(out.masked).not.toMatch(/[-]/u);
+    expect(out.masked).toContain('Pass');
+    expect(out.items.map((i) => i.original)).toContain('Beispielweg 7');
+    expect(out.charsOriginal).toBe(text.length);
+  });
+
+  it('still masks a hyphenated name as one name', () => {
+    const out = redact('Frau Ananya Rao-Beispiel\nBeispielweg 7\n32657 Lemgo\n\nSehr geehrte Frau Rao-Beispiel,');
+    expect(out.masked).not.toContain('Rao-Beispiel');
+    expect(out.masked).not.toContain('Rao');
+  });
+});

@@ -25,8 +25,9 @@ export interface NanoStatic {
 }
 
 export function getNano(): NanoStatic | undefined {
-  // Development only: add ?nodevice to the address to try the "no on-device model" path in a browser that has one.
-  if (import.meta.env.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).has('nodevice')) {
+  // Add ?nodevice to the address to see the app as it looks in a browser without an on-device model (Safari, Firefox,
+  // phones, or Chrome before the download). It only switches the local model off; it cannot send anything anywhere.
+  if (typeof location !== 'undefined' && new URLSearchParams(location.search).has('nodevice')) {
     return undefined;
   }
   return (globalThis as unknown as { LanguageModel?: NanoStatic }).LanguageModel;

@@ -27,7 +27,11 @@ What this means for this project:
 
 - The on-device path (reading, finding names, masking, calendar file) does not use the Gemini API at all.
 - The cloud steps are optional and off until you press a button. They only get masked text, but masking is rule-based and can miss something, so the panel shows the exact text first and lets you hide more.
-- Offering the cloud steps on a public site to users in the EEA, Switzerland or the UK on the free tier is in tension with the sentence above. A build with `VITE_CLOUD_ENABLED=false` switches the cloud steps off completely (on-device only). Decide which build to host.
+- Offering the cloud steps on a public site to users in the EEA, Switzerland or the UK on the free tier is in tension with the sentence above. Two build switches exist: `VITE_CLOUD_ENABLED=false` removes Firebase completely (Chrome's built-in model only), and `VITE_CLOUD_STEPS=false` keeps Firebase AI Logic for the on-device read (`ONLY_ON_DEVICE`) but switches off the two cloud steps. **The public demo is built with `VITE_CLOUD_STEPS=false`** (decided 28 Nov 2026): Google refuses the free tier for this project, and the hosted build has no App Check key, so a cloud button could only fail. The cloud code stays in the repository and is covered by tests (`src/lib/router.test.ts`); run it locally with the steps above.
+
+## Recorded examples
+
+For a browser without an on-device model, the page can replay a saved answer of the on-device model for one of the five fictional sample letters (`public/samples/recorded.json`, saved from `/eval.html` on 28 Nov 2026, one run per letter, nothing edited). The page labels it "Recorded example, no AI ran just now". Only the model call is replayed: hiding personal data, the proof sentences and the wording run for real on the sample text. The recording is offered only while the text in the box is exactly the sample; a letter you paste is never matched to a recording, and nothing is sent anywhere.
 
 Source: https://aistudio.google.com/docs/terms (redirect target of https://ai.google.dev/gemini-api/terms).
 

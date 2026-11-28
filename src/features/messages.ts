@@ -30,7 +30,11 @@ export const ERROR_COPY: Record<RouterErrorCode, ErrorCopy> = {
   },
   'cloud-unavailable': {
     title: 'Cloud help is not available here',
-    body: 'Google does not offer its free Gemini tier for this project (the free tier is not offered in Germany, the rest of the EEA, Switzerland and the UK). Reading on your device still works. Nothing was sent.',
+    body: 'Google does not offer its free Gemini tier for this project (it is not offered in Germany, the rest of the EEA, Switzerland and the UK), so it declined the request and no answer came back. Only the masked text was sent, never the raw letter. Reading with the AI on your device still works in Chrome on a computer once its model is downloaded.',
+  },
+  'too-long': {
+    title: 'The text is too long for the AI on your device',
+    body: 'Paste only the letter itself, without e-mail headers or other letters, or read it in parts.',
   },
   'bad-answer': {
     title: 'The answer did not have the expected shape',
@@ -48,7 +52,8 @@ export const ERROR_COPY: Record<RouterErrorCode, ErrorCopy> = {
 
 /** True when there is nothing the reader can press to fix this error (no model to download, no cloud on this plan). */
 export function isDeadEnd(code: RouterErrorCode, nano: NanoAvailability): boolean {
-  if (code === 'cloud-unavailable') return true;
+  // Nothing to press: the same text would fail the same way. Editing the text clears the message.
+  if (code === 'cloud-unavailable' || code === 'too-long') return true;
   return code === 'no-on-device-model' && nano !== 'downloadable' && nano !== 'downloading';
 }
 

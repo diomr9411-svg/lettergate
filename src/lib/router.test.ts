@@ -1,11 +1,17 @@
 import { readFileSync } from 'node:fs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // The Firebase SDK is replaced by a recorder, so these tests check WHICH mode each step uses and WHAT text it is given.
 const generateContent = vi.fn();
 const getGenerativeModel = vi.fn((_ai: unknown, _params: unknown) => ({ generateContent }));
 
-vi.mock('./config', () => ({ cloudConfigured: true }));
+const flags = vi.hoisted(() => ({ cloudStepsEnabled: true }));
+vi.mock('./config', () => ({
+  cloudConfigured: true,
+  get cloudStepsEnabled() {
+    return flags.cloudStepsEnabled;
+  },
+}));
 vi.mock('./firebase', () => ({ getAi: () => ({ fake: 'ai' }) }));
 vi.mock('firebase/ai', () => ({
   getGenerativeModel: (ai: unknown, params: unknown) => getGenerativeModel(ai, params),
@@ -106,5 +112,29 @@ describe('errors', () => {
   it('maps an answer that is not JSON', async () => {
     generateContent.mockResolvedValue({ response: { text: () => 'Sorry', inferenceSource: 'on_device' } });
     await expect(readOnDevice(rawL1)).rejects.toMatchObject({ code: 'bad-answer' });
+  });
+});
+
+describe('the public demo build (cloud steps switched off, Firebase still used on the device)', () => {
+  beforeEach(() => {
+    flags.cloudStepsEnabled = false;
+  });
+  afterEach(() => {
+    flags.cloudStepsEnabled = true;
+  });
+
+  it('still reads on the device through Firebase AI Logic ONLY_ON_DEVICE', async () => {
+    generateContent.mockResolvedValue(answer(cardJson));
+    const out = await readOnDevice(rawL1);
+    expect((getGenerativeModel.mock.calls[0][1] as { mode: string }).mode).toBe('only_on_device');
+    expect(out.where).toBe('on_device');
+  });
+
+  it('refuses both cloud steps without calling the SDK at all', async () => {
+    const masked = maskLetter(rawL1).masked;
+    await expect(readWithCloud(masked)).rejects.toMatchObject({ code: 'cloud-not-configured' });
+    await expect(deepHelp(masked, 'explain')).rejects.toMatchObject({ code: 'cloud-not-configured' });
+    expect(getGenerativeModel).not.toHaveBeenCalled();
+    expect(generateContent).not.toHaveBeenCalled();
   });
 });

@@ -55,6 +55,14 @@ describe('toRouterError', () => {
     expect(toRouterError(new Error('[403 ] App Check token is invalid')).code).toBe('app-check');
   });
 
+  it('says "text too long" for Chrome\'s QuotaExceededError, not "cloud quota used up"', () => {
+    const tooLong = new DOMException('The input is too large.', 'QuotaExceededError');
+    expect(toRouterError(tooLong).code).toBe('too-long');
+    expect(toRouterError(new Error('Prompt exceeds the context window of the model')).code).toBe('too-long');
+    // A real cloud quota message still maps to the cloud quota.
+    expect(toRouterError(new Error('[429 ] Quota exceeded for this project')).code).toBe('quota');
+  });
+
   it('keeps an existing RouterError', () => {
     const err = new RouterError('offline', 'You are offline.');
     expect(toRouterError(err)).toBe(err);

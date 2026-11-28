@@ -3,7 +3,16 @@
  * it finds the supporting German sentence, labels each deadline and amount in English, drops dates that are not
  * deadlines, and builds the "what to do" lines. The AI proposes; this code checks and words.
  */
-import { amountForms, dateForms, daysUntil, firstSentenceWith, MONTHS_DE, sentences, type LetterCard } from './card';
+import {
+  amountForms,
+  dateForms,
+  daysUntil,
+  firstSentenceWith,
+  MONTHS_DE,
+  repairThousands,
+  sentences,
+  type LetterCard,
+} from './card';
 import { formatDate, formatMoney } from './format';
 
 export interface DeadlineView {
@@ -24,6 +33,8 @@ export interface AmountView {
   currency: string;
   label: string;
   sentence: string | null;
+  /** If the AI's number was a misreading that code corrected from the letter, what the AI had written; else null. */
+  fixedFrom: number | null;
 }
 
 export interface CardView {
@@ -115,6 +126,11 @@ function moneyIn(sentence: string | null): number | null {
   return m ? Number(`${m[1].replace(/\./g, '')}.${m[2]}`) : null;
 }
 
+/** Did the read find anything the reader can use (a date or a sum)? If not, the screen says so instead of showing an empty card. */
+export function hasFindings(view: CardView): boolean {
+  return view.deadlines.length > 0 || view.amounts.length > 0;
+}
+
 export function buildView(card: LetterCard, letter: string, now: Date = new Date()): CardView {
   // Deadlines. The AI proposes dates; code adds the dates the letter puts after "bis (zum)" and keeps only dates that
   // are labelled by their sentence. A date nobody can label is shown as "Check the letter" only when nothing better exists.
@@ -133,14 +149,25 @@ export function buildView(card: LetterCard, letter: string, now: Date = new Date
   );
 
   // Amounts: the ones the AI listed, plus any sum named in a deadline sentence that it missed.
-  const amountValues: number[] = card.amounts.map((a) => a.amount);
+  // The small model sometimes lists the same sum twice; show each sum once.
+  const amountValues: { value: number; fixedFrom: number | null }[] = [];
+  const addAmount = (value: number, fixedFrom: number | null = null) => {
+    if (!amountValues.some((v) => v.value.toFixed(2) === value.toFixed(2))) amountValues.push({ value, fixedFrom });
+  };
+  for (const a of card.amounts) {
+    // A sum that is nowhere in the letter may be the model's misreading of "1.826,12" as 1.82612; use the letter's figure.
+    const inLetter = firstSentenceWith(letter, amountForms(a.amount)) !== null;
+    const repaired = inLetter ? null : repairThousands(a.amount, letter);
+    if (repaired === null) addAmount(a.amount);
+    else addAmount(repaired, a.amount);
+  }
   for (const d of deadlines) {
     const named = moneyIn(d.sentence);
-    if (named !== null && !amountValues.some((v) => v.toFixed(2) === named.toFixed(2))) amountValues.push(named);
+    if (named !== null) addAmount(named);
   }
-  const amounts: AmountView[] = amountValues.map((value) => {
+  const amounts: AmountView[] = amountValues.map(({ value, fixedFrom }) => {
     const sentence = firstSentenceWith(letter, amountForms(value));
-    return { amount: value, currency: 'EUR', label: label(sentence, AMOUNT_LABELS, 'Amount').label, sentence };
+    return { amount: value, currency: 'EUR', label: label(sentence, AMOUNT_LABELS, 'Amount').label, sentence, fixedFrom };
   });
 
   const payable = (): number | null => {

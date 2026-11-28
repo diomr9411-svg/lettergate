@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { FileText, Lock } from 'lucide-react';
+import { FileText, History, Lock } from 'lucide-react';
 import { Button } from './ui/Button';
 import { Callout } from './ui/Callout';
 import { EmptyState } from './ui/EmptyState';
@@ -53,7 +53,13 @@ export function App() {
             </InfoPopover>
           </div>
           <div className="app__tools">
-            <EnvStatus nano={g.nano} progress={g.progress} online={g.online} onDownload={() => void g.downloadModel()} />
+            <EnvStatus
+              nano={g.nano}
+              progress={g.progress}
+              online={g.online}
+              cloudBlocked={g.cloudBlocked}
+              onDownload={() => void g.downloadModel()}
+            />
             <ThemeToggle />
           </div>
         </div>
@@ -65,9 +71,13 @@ export function App() {
             raw={g.raw}
             busy={g.phase === 'reading'}
             readMode={g.readMode}
+            canRead={g.canRead}
+            nano={g.nano}
+            recordedOffered={g.recordedOffered}
             sampleError={g.sampleError}
             onChange={g.changeRaw}
             onAnalyze={() => void g.analyze()}
+            onShowRecorded={() => void g.showRecorded()}
             onClear={g.clear}
             onSample={(file) => void g.chooseSample(file)}
           />
@@ -97,7 +107,10 @@ export function App() {
 
           {g.phase === 'reading' && (
             <SectionCard title="What the letter says">
-              <LoadingBlock label="Reading the letter on your device" tall />
+              <LoadingBlock
+                label={g.readMode === 'device' ? 'Reading the letter on your device' : 'Reading the letter with the masked text'}
+                tall
+              />
             </SectionCard>
           )}
 
@@ -113,6 +126,13 @@ export function App() {
                   ) : (
                     <Button onClick={() => void g.analyze()}>Try again</Button>
                   )}
+                </div>
+              )}
+              {g.recordedOffered && (
+                <div>
+                  <Button icon={<History className="icon" aria-hidden="true" />} onClick={() => void g.showRecorded()}>
+                    See a recorded read of this sample
+                  </Button>
                 </div>
               )}
             </Callout>

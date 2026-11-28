@@ -5,12 +5,13 @@ import { SectionCard } from '../ui/SectionCard';
 import { formatDate, formatDays, formatMoney } from '../lib/format';
 import { buildIcs } from '../lib/ics';
 import { restore, type MaskedItem } from '../lib/redact';
-import type { CardView } from '../lib/view';
+import { hasFindings, type CardView } from '../lib/view';
 import { WhereBadge } from './WhereBadge';
+import type { CardWhere } from './useLetterGate';
 
 interface Props {
   view: CardView;
-  where: 'on_device' | 'in_cloud';
+  where: CardWhere;
   items: MaskedItem[];
 }
 
@@ -91,6 +92,16 @@ export function ResultCard({ view, where, items }: Props) {
           </div>
         )}
         {view.summary !== '' && <p>{show(view.summary)}</p>}
+        {!hasFindings(view) && (
+          <div className="fact">
+            <span className="eyebrow">No deadline or amount found</span>
+            <p>
+              The read did not find a date to act on or a sum of money. That happens when the text is not a whole letter,
+              or when the letter has no deadline. Check that the full letter is pasted, then read it again. Do not take
+              this as &ldquo;nothing to do&rdquo;: read the letter itself.
+            </p>
+          </div>
+        )}
       </div>
 
       {view.deadlines.length > 0 && (
@@ -125,6 +136,12 @@ export function ResultCard({ view, where, items }: Props) {
                   <span className="item__main">{formatMoney(a.amount, a.currency)}</span>
                 </div>
                 <p>{a.label}</p>
+                {a.fixedFrom !== null && (
+                  <p className="note">
+                    The AI first wrote {formatMoney(a.fixedFrom, a.currency)}. That did not match the letter, so the
+                    figure from the letter is shown.
+                  </p>
+                )}
                 <Proof sentence={a.sentence} />
               </li>
             ))}

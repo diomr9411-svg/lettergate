@@ -165,8 +165,15 @@ function collect(text: string, extra: ExtraSecrets): Secrets {
 
 // ---------- public API ----------
 
+/**
+ * Private-use characters (U+E000 to U+F8FF) are what Word and PDF copies use for bullets, and what icon fonts use.
+ * Phase 1 below borrows that range for its own markers, so a pasted one would be taken for a marker and crash the
+ * page. They carry no meaning in a letter, so each becomes a space (the length stays the same).
+ */
+const PRIVATE_USE = /[-]/gu;
+
 export function redact(input: string, extra: ExtraSecrets = {}): RedactionResult {
-  const text = input.replace(/\r\n/g, '\n');
+  const text = input.replace(/\r\n/g, '\n').replace(PRIVATE_USE, ' ');
   const secrets = collect(text, extra);
 
   // Longest first, so "Ananya Rao-Beispiel" is replaced before "Ananya".

@@ -55,6 +55,12 @@ Per letter: L1 48.7 s, L2 34.6 s, L3 32.9 s, L4 31.2 s, L5 66.6 s. So the accura
 
 Also found on the hosted page: the small model sometimes returned the whole letterhead (name, street, postcode) as the "sender". Code now keeps only the organisation name (`cleanSender`, with a test).
 
+### A third run, and a real model slip (Sat 28 Nov 2026, about 11:40 German time, local dev server)
+
+`eval.html` again, direct Firebase SDK path, five letters: deadlines 5/5, main amount 4/4, own personal data hidden 5/5, other names 3/3, **proof sentences 4/5**, average 36.6 s (31.9 to 41.2 s per letter).
+
+The one miss was letter 5. The model wrote the sums `1.826,12` and `1.440,00` as `1.82612` and `1.44` (it kept the thousands dot as a decimal point), so the page would have shown €1.83 and €1.44 with "Not found in the letter". The same code check that already guards dates now also repairs this exact slip: a sum that is nowhere in the letter, but is exactly such a misreading of a sum that is in it, is replaced by the letter's figure, and the card says "The AI first wrote €1.83. That did not match the letter, so the figure from the letter is shown." With that repair the same saved answer gives 5/5 (`src/lib/recorded.test.ts`). This run is saved unedited as the recorded examples (`public/samples/recorded.json`), so the slip is part of the demo, not hidden from it. The first read of that session took longer than later ones, see above.
+
 ## Limits of this result (read before quoting it)
 
 - Five letters, written by the author, all in clean text. The code rules were tuned on these same letters, so the numbers are optimistic for other letters.

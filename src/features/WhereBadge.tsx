@@ -1,4 +1,4 @@
-import { Cloud, ShieldCheck } from 'lucide-react';
+import { Cloud, History, ShieldCheck } from 'lucide-react';
 import { Badge } from '../ui/Badge';
 import type { Where } from '../lib/ledger';
 
@@ -9,6 +9,11 @@ export function WhereBadge({ where }: { where: Where }) {
       <Badge tone="cloud" icon={<Cloud className="icon" aria-hidden="true" />}>
         Cloud, masked text only
       </Badge>
+    );
+  }
+  if (where === 'recorded') {
+    return (
+      <Badge icon={<History className="icon" aria-hidden="true" />}>Recorded example, no AI ran just now</Badge>
     );
   }
   return (

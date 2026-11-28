@@ -129,7 +129,7 @@ export function PrivacyPanel({ masked, hidden, cloudReason, workingTask, onAddHi
               icon={<Cloud className="icon" aria-hidden="true" />}
               loading={workingTask === task}
               pendingLabel="Asking the cloud..."
-              disabled={cloudReason !== null || masked.masked.trim() === ''}
+              disabled={cloudReason !== null || masked.masked.trim() === '' || workingTask !== null}
               onClick={() => onAsk(task)}
             >
               {DEEP_TASKS[task].label}

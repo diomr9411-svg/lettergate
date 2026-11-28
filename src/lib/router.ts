@@ -14,7 +14,7 @@
  */
 import type { SchemaRequest } from 'firebase/ai';
 import type { MaskedText } from './masked';
-import { cloudConfigured } from './config';
+import { cloudConfigured, cloudStepsEnabled } from './config';
 import { CARD_SCHEMA, parseCard, type LetterCard } from './card';
 import {
   DEEP_SCHEMA,
@@ -39,6 +39,7 @@ export type RouterErrorCode =
   | 'quota'
   | 'app-check'
   | 'cloud-unavailable'
+  | 'too-long'
   | 'bad-answer'
   | 'timeout'
   | 'cloud-failed';
@@ -63,6 +64,8 @@ export interface OnDeviceRead {
   card: LetterCard;
   /** Names found in the letter (only strings that really appear in it). */
   persons: string[];
+  /** The model's answer exactly as it came back (JSON text). The eval page saves it for the recorded examples. */
+  rawAnswer: string;
 }
 
 /** Cloud model for the fallback and the deeper-help step (the SDK default for the web is gemini-3.5-flash-lite). */
@@ -85,6 +88,11 @@ export function toRouterError(err: unknown): RouterError {
   if (err instanceof RouterError) return err;
   const message = err instanceof Error ? err.message : String(err);
   if (err instanceof DOMException && err.name === 'AbortError') return new RouterError('timeout', 'The step took too long and was stopped.', err);
+  // Chrome's Prompt API throws QuotaExceededError when the input does not fit the model's context window.
+  // That is about the size of the letter, not about the cloud quota, so it must not reach the quota check below.
+  if ((err instanceof Error && err.name === 'QuotaExceededError') || /input (is )?too (large|long)|context window|exceeds? the (input )?(quota|limit)/i.test(message)) {
+    return new RouterError('too-long', 'The letter text is too long for this step.', err);
+  }
   if (/quota|429|resource.?exhausted|rate.?limit/i.test(message)) return new RouterError('quota', 'The free cloud quota is used up for now.', err);
   // Google answers 403 "free tier is not available for this project" when the free Gemini API is not offered
   // (for example for projects in the EEA, Switzerland or the UK). It is a plan problem, not an App Check problem.
@@ -160,7 +168,7 @@ export async function readOnDevice(rawLetter: string): Promise<StepOutcome<OnDev
       mode = 'on-device (built-in model)';
     }
     const { persons } = parseFound(text, rawLetter);
-    return { value: { card: parseCard(text), persons }, where: 'on_device', mode, ms: performance.now() - t0 };
+    return { value: { card: parseCard(text), persons, rawAnswer: text }, where: 'on_device', mode, ms: performance.now() - t0 };
   } catch (err) {
     const mapped = toRouterError(err);
     // ONLY_ON_DEVICE throws a plain error when the model is missing; say so in plain words.
@@ -174,7 +182,7 @@ export async function readOnDevice(rawLetter: string): Promise<StepOutcome<OnDev
 /** Step 2: read the MASKED letter with the cloud, when there is no on-device model. The user has clicked for this. */
 export async function readWithCloud(masked: MaskedText): Promise<StepOutcome<LetterCard>> {
   const t0 = performance.now();
-  if (!cloudConfigured) throw new RouterError('cloud-not-configured', 'The cloud is not set up in this build.');
+  if (!cloudStepsEnabled) throw new RouterError('cloud-not-configured', 'The cloud steps are not available in this build.');
   try {
     const { getAi } = await import('./firebase');
     const { getGenerativeModel, InferenceMode, InferenceSource } = await import('firebase/ai');
@@ -206,7 +214,7 @@ export async function readWithCloud(masked: MaskedText): Promise<StepOutcome<Let
 /** Step 3: deeper help from the big cloud model, on the MASKED letter, only after the user asks. */
 export async function deepHelp(masked: MaskedText, task: DeepTask): Promise<StepOutcome<DeepAnswer>> {
   const t0 = performance.now();
-  if (!cloudConfigured) throw new RouterError('cloud-not-configured', 'The cloud is not set up in this build.');
+  if (!cloudStepsEnabled) throw new RouterError('cloud-not-configured', 'The cloud steps are not available in this build.');
   if (isOffline()) throw new RouterError('offline', 'You are offline.');
   try {
     const { getAi } = await import('./firebase');

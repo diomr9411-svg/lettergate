@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { cloudConfigured, cloudDisabledByBuild } from '../lib/config';
-import type { LedgerEntry } from '../lib/ledger';
+import { cloudConfigured, cloudDisabledByBuild, cloudStepsEnabled, cloudStepsOff } from '../lib/config';
+import type { LedgerEntry, Where } from '../lib/ledger';
 import { maskLetter } from '../lib/mask';
 import type { NanoAvailability } from '../lib/nano';
 import { DEEP_TASKS, type DeepAnswer, type DeepTask } from '../lib/prompts';
+import { fromRecording, loadRecording } from '../lib/recorded';
 import type { MaskedItem } from '../lib/redact';
 import {
   deepHelp,
@@ -21,6 +22,9 @@ export type Phase = 'idle' | 'reading' | 'done' | 'error';
 
 /** Where the next "Read" will run: on this device, or in the cloud on masked text (after the click). */
 export type ReadMode = 'device' | 'cloud';
+
+/** Who produced the card on screen: the model on this device, the cloud, or a saved answer for a sample letter. */
+export type CardWhere = Exclude<Where, 'rules'>;
 
 export interface CloudState {
   phase: 'idle' | 'working' | 'done' | 'error';
@@ -46,7 +50,7 @@ export function useLetterGate() {
   const [phase, setPhase] = useState<Phase>('idle');
   const [error, setError] = useState<RouterError | null>(null);
   const [view, setView] = useState<CardView | null>(null);
-  const [cardWhere, setCardWhere] = useState<'on_device' | 'in_cloud'>('on_device');
+  const [cardWhere, setCardWhere] = useState<CardWhere>('on_device');
   const [cardItems, setCardItems] = useState<MaskedItem[]>([]);
   const [ledger, setLedger] = useState<LedgerEntry[]>([]);
   const [cloud, setCloud] = useState<CloudState>(IDLE_CLOUD);
@@ -54,7 +58,12 @@ export function useLetterGate() {
   const [progress, setProgress] = useState<number | null>(null);
   const [online, setOnline] = useState(() => navigator.onLine);
   const [sampleError, setSampleError] = useState<string | null>(null);
+  /** The sample letter that was loaded, so a recorded read is offered only while the text is still exactly that sample. */
+  const [sample, setSample] = useState<{ file: string; text: string } | null>(null);
+  /** Google refused the cloud for this project (free tier not offered). Asking again would only fail again. */
+  const [cloudBlocked, setCloudBlocked] = useState(false);
   const runId = useRef(0);
+  const askId = useRef(0);
 
   // Live masking: the preview always shows what would leave the device right now.
   const masked = useMemo(() => maskLetter(raw, { persons: found.persons, other: hidden }), [raw, found, hidden]);
@@ -75,6 +84,7 @@ export function useLetterGate() {
 
   const reset = () => {
     runId.current++;
+    askId.current++;
     setPhase('idle');
     setError(null);
     setView(null);
@@ -99,6 +109,7 @@ export function useLetterGate() {
     try {
       const text = await loadSample(file);
       setRaw(text);
+      setSample({ file, text });
       setHidden([]);
       reset();
     } catch (err) {
@@ -140,7 +151,7 @@ export function useLetterGate() {
         setCardItems(m.items);
       } else {
         // No on-device model: the cloud reads the MASKED text. The user has clicked for this.
-        if (!cloudConfigured) throw new RouterError('no-on-device-model', 'The on-device model is not ready.');
+        if (!cloudStepsEnabled) throw new RouterError('no-on-device-model', 'The on-device model is not ready.');
         const t0 = performance.now();
         const m = maskLetter(raw, { other: hidden });
         entries.push({ id: 1, step: 'Hide personal data', where: 'rules', charsSent: 0, itemsBlocked: m.items.length, ms: performance.now() - t0 });
@@ -166,18 +177,58 @@ export function useLetterGate() {
       setPhase('done');
     } catch (err) {
       if (id !== runId.current) return;
+      const mapped = toRouterError(err);
+      if (mapped.code === 'cloud-unavailable') setCloudBlocked(true);
       setLedger(entries);
+      setError(mapped);
+      setPhase('error');
+    }
+  };
+
+  /**
+   * A saved answer of the on-device model for the sample letter that is loaded. Only offered when this browser cannot
+   * read now. Masking, proof sentences and wording still run for real on the sample text; only the model call is replayed.
+   */
+  const showRecorded = async () => {
+    if (!sample || sample.text !== raw) return;
+    const id = ++runId.current;
+    askId.current++;
+    setPhase('reading');
+    setError(null);
+    setView(null);
+    setCloud(IDLE_CLOUD);
+    try {
+      const out = fromRecording(await loadRecording(), sample.file, raw);
+      if (id !== runId.current) return;
+      if (out === null) throw new Error('There is no recorded example for this letter.');
+      const t0 = performance.now();
+      const m = maskLetter(raw, { persons: out.value.persons, other: hidden });
+      setLedger([
+        { id: 1, step: 'Read the letter (recorded example)', where: 'recorded', mode: out.mode, charsSent: 0, itemsBlocked: 0, ms: out.ms },
+        { id: 2, step: 'Hide personal data', where: 'rules', charsSent: 0, itemsBlocked: m.items.length, ms: performance.now() - t0 },
+      ]);
+      setFound({ persons: out.value.persons });
+      setView(buildView(out.value.card, raw));
+      setCardWhere('recorded');
+      setCardItems(m.items);
+      setPhase('done');
+    } catch (err) {
+      if (id !== runId.current) return;
       setError(toRouterError(err));
       setPhase('error');
     }
   };
 
   const askCloud = async (task: DeepTask) => {
-    if (raw.trim() === '') return;
+    if (raw.trim() === '' || cloud.phase === 'working') return;
+    const mine = ++askId.current;
     const m = maskLetter(raw, { persons: found.persons, other: hidden });
     setCloud({ phase: 'working', task, answer: null, items: m.items, error: null });
+    // The letter may be edited, cleared or read again while the cloud is answering; then this answer is stale.
+    const stale = () => mine !== askId.current;
     try {
       const out = await deepHelp(m.masked, task);
+      if (stale()) return;
       setCloud({ phase: 'done', task, answer: out.value, items: m.items, error: null });
       setLedger((prev) => [
         ...prev,
@@ -192,7 +243,10 @@ export function useLetterGate() {
         },
       ]);
     } catch (err) {
-      setCloud({ phase: 'error', task, answer: null, items: m.items, error: toRouterError(err) });
+      if (stale()) return;
+      const mapped = toRouterError(err);
+      if (mapped.code === 'cloud-unavailable') setCloudBlocked(true);
+      setCloud({ phase: 'error', task, answer: null, items: m.items, error: mapped });
     }
   };
 
@@ -208,13 +262,27 @@ export function useLetterGate() {
     }
   };
 
+  // With an on-device model, the letter is read there first: that read finds the names to hide before anything is sent.
+  const deviceReadPending = readMode === 'device' && phase !== 'done';
   const cloudReason = cloudDisabledByBuild
     ? 'Cloud help is turned off in this build. Everything here runs on your device.'
-    : !cloudConfigured
+    : cloudStepsOff
+      ? 'Cloud help is turned off on this public demo. Google does not offer its free Gemini tier for this project (it is not offered in Germany, the rest of the EEA, Switzerland and the UK). The cloud steps are in the source code; everything else here runs on your device.'
+      : !cloudConfigured
       ? 'Cloud help is not set up in this build.'
-      : !online
-        ? 'You are offline.'
-        : null;
+      : cloudBlocked
+        ? 'Google does not offer its free cloud tier for this project, so cloud help is off. Reading with the AI on your device does not need it.'
+        : !online
+          ? 'You are offline.'
+          : deviceReadPending
+            ? 'Read the letter on your device first. That step finds the names to hide before anything can be sent.'
+            : null;
+
+  /** Reading can run here: on this device, or (cloud steps on) in the cloud on masked text. */
+  const canRead = readMode === 'device' || cloudStepsEnabled;
+
+  /** A saved answer exists for the loaded sample, and this browser cannot read it now. */
+  const recordedOffered = sample !== null && sample.text === raw && nano !== 'available';
 
   return {
     raw,
@@ -229,16 +297,20 @@ export function useLetterGate() {
     cloud,
     nano,
     readMode,
+    canRead,
     progress,
     online,
     sampleError,
     cloudReason,
+    cloudBlocked,
+    recordedOffered,
     changeRaw,
     clear,
     chooseSample,
     addHidden,
     removeHidden,
     analyze,
+    showRecorded,
     askCloud,
     downloadModel,
   };

@@ -2,7 +2,8 @@
  * The privacy ledger: one line per step, saying where it ran and how much text left the device.
  */
 
-export type Where = 'rules' | 'on_device' | 'in_cloud';
+/** `recorded` is a saved answer of the on-device model, replayed for a sample letter. No model ran just now. */
+export type Where = 'rules' | 'on_device' | 'in_cloud' | 'recorded';
 
 export interface LedgerEntry {
   id: number;

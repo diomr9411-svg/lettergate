@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseCard } from './card';
-import { buildView, datesAfterBis } from './view';
+import { buildView, datesAfterBis, hasFindings } from './view';
 
 const samples = new URL('../../public/samples/', import.meta.url);
 const letter = (file: string) => readFileSync(new URL(file, samples), 'utf8').replace(/\r\n/g, '\n');
@@ -96,5 +96,25 @@ describe('buildView safety', () => {
   it('builds a short English summary', () => {
     const v = buildView(card('payment request', 'Musterkasse', ['2026-12-09'], []), text, NOW);
     expect(v.summary).toBe('Payment request from Musterkasse. Pay by 9 December 2026.');
+  });
+});
+
+describe('buildView with a sloppy model answer', () => {
+  const text = 'Bitte überweisen Sie 814,20 EUR bis zum 09.12.2026 auf das Konto.';
+
+  it('shows a sum once even when the model lists it twice', () => {
+    const v = buildView(card('payment request', '', ['2026-12-09'], [814.2, 814.2, 814.20]), text, NOW);
+    expect(v.amounts.map((a) => a.amount)).toEqual([814.2]);
+  });
+
+  it('does not add the sum from the deadline sentence again when the model already has it', () => {
+    const v = buildView(card('payment request', '', ['2026-12-09'], [814.2]), text, NOW);
+    expect(v.amounts).toHaveLength(1);
+  });
+
+  it('says there are no findings when the model found nothing usable', () => {
+    const empty = buildView(card('other', '', [], []), 'Das ist kein Brief mit einer Frist.', NOW);
+    expect(hasFindings(empty)).toBe(false);
+    expect(hasFindings(buildView(card('payment request', '', ['2026-12-09'], []), text, NOW))).toBe(true);
   });
 });

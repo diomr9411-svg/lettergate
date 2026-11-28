@@ -28,6 +28,8 @@ interface Row {
   thirdHidden: number;
   thirdTotal: number;
   action: string;
+  /** The model's answer as returned. Saved into public/samples/recorded.json for the recorded examples. */
+  rawAnswer?: string;
   error?: string;
 }
 
@@ -62,6 +64,7 @@ async function run(): Promise<void> {
         thirdHidden: third.filter((m) => !containsWord(masked.masked, m.text)).length,
         thirdTotal: third.length,
         action: view.actions[0] ?? '(none)',
+        rawAnswer: out.value.rawAnswer,
       };
     } catch (err) {
       row = {

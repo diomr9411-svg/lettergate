@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { amountForms, dateForms, daysUntil, firstSentenceWith, isUsableCard, parseCard, sentences, toIsoDate } from './card';
+import { amountForms, dateForms, daysUntil, firstSentenceWith, isUsableCard, parseAmount, parseCard, repairThousands, sentences, toIsoDate } from './card';
 import { formatDate, formatDays, formatMoney } from './format';
 import { parseDeep, parseFound } from './prompts';
 
@@ -114,5 +114,29 @@ describe('model answers', () => {
     const letter = 'Frau Meier wohnt in der Hauptstrasse 5.';
     expect(parseFound(JSON.stringify({ persons: ['Meier', 'Schmidt', 'ab'] }), letter)).toEqual({ persons: ['Meier'] });
     expect(parseFound('not json', letter)).toEqual({ persons: [] });
+  });
+});
+
+describe('parseAmount and repairThousands', () => {
+  it('reads German-written sums the German way', () => {
+    expect(parseAmount('1.826,12')).toBe(1826.12);
+    expect(parseAmount('814,20 EUR')).toBe(814.2);
+    expect(parseAmount('€ 55,08')).toBe(55.08);
+    expect(parseAmount('1.440')).toBe(1440);
+    expect(parseAmount(386.12)).toBe(386.12);
+    expect(parseAmount('abc')).toBeNaN();
+  });
+
+  it('keeps a sum the model wrote as German text instead of dropping it', () => {
+    const card = parseCard(JSON.stringify({ letter_kind: 'cost statement', sender: 'X', deadlines: [], amounts: [{ amount: '1.826,12' }] }));
+    expect(card.amounts.map((a) => a.amount)).toEqual([1826.12]);
+  });
+
+  it('turns the model\'s 1.82612 back into the letter\'s 1.826,12, but only if the letter has that sum', () => {
+    const letter = 'Tatsächliche Kosten: 1.826,12 EUR. Vorauszahlungen: 1.440,00 EUR.';
+    expect(repairThousands(1.82612, letter)).toBe(1826.12);
+    expect(repairThousands(1.44, letter)).toBe(1440);
+    expect(repairThousands(2.5, letter)).toBeNull();
+    expect(repairThousands(1.82612, 'Kein Betrag in diesem Text.')).toBeNull();
   });
 });

@@ -81,6 +81,19 @@ export function cleanSender(raw: string): string {
   return words.slice(0, end).join(' ').slice(0, 80);
 }
 
+/**
+ * A number from the model. Numbers pass through. Text is read the German way ("1.826,12" is 1826.12), because a small
+ * model sometimes copies the amount as the letter writes it instead of with a dot as decimal point.
+ */
+export function parseAmount(x: unknown): number {
+  if (typeof x === 'number') return x;
+  if (typeof x !== 'string') return Number.NaN;
+  const s = x.replace(/[€\s]|EUR|Euro/giu, '');
+  if (/^\d{1,3}(?:\.\d{3})*,\d{1,2}$/.test(s)) return Number(s.replace(/\./g, '').replace(',', '.'));
+  if (/^\d{1,3}(?:\.\d{3})+$/.test(s)) return Number(s.replace(/\./g, ''));
+  return Number(s);
+}
+
 /** Turns the model's JSON text into a LetterCard. Throws an Error with a plain message if it cannot. */
 export function parseCard(raw: string): LetterCard {
   let data: unknown;
@@ -99,7 +112,7 @@ export function parseCard(raw: string): LetterCard {
 
   const amounts = (Array.isArray(data.amounts) ? data.amounts : [])
     .filter(isRecord)
-    .map((a) => ({ amount: typeof a.amount === 'number' ? a.amount : Number(a.amount), currency: 'EUR' }))
+    .map((a) => ({ amount: parseAmount(a.amount), currency: 'EUR' }))
     .filter((a) => Number.isFinite(a.amount) && a.amount > 0);
 
   return {
@@ -168,6 +181,22 @@ export function amountForms(amount: number): RegExp[] {
     forms.add(whole);
   }
   return [...forms].map((f) => new RegExp(`(?<![\\d.,])${f.replace(/\./g, '\\.')}(?![\\d]|,\\d)`, 'u'));
+}
+
+/** A sum written with a thousands dot and decimal comma, as a German letter does: 1.826,12 */
+const THOUSANDS_SUM = /(?<![\d.,])\d{1,3}(?:\.\d{3})+,\d{2}(?!\d)/g;
+
+/**
+ * Seen on 28 Nov 2026: for "1.826,12" and "1.440,00" the small on-device model answered 1.82612 and 1.44000 (it kept
+ * the thousands dot as a decimal point). If a sum from the model is nowhere in the letter, but it is exactly such a
+ * misreading of a sum that IS in the letter, return the letter's own figure. Otherwise return null.
+ */
+export function repairThousands(amount: number, letter: string): number | null {
+  for (const token of letter.match(THOUSANDS_SUM) ?? []) {
+    const misread = Number(token.replace(',', ''));
+    if (Math.abs(misread - amount) < 1e-9) return Number(token.replace(/\./g, '').replace(',', '.'));
+  }
+  return null;
 }
 
 export function firstSentenceWith(letter: string, patterns: RegExp[]): string | null {

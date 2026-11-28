@@ -66,6 +66,11 @@
   flex: 1;
 }
 
+/* One column at every width: used by the error screen. More specific than the two-column rule below. */
+.page.page--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .page__results {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -317,6 +322,7 @@
 }
 
 .field__hint {
+  display: block;
   font-size: var(--text-meta);
   line-height: var(--leading-meta);
   color: var(--text-muted);

@@ -45,12 +45,16 @@ export function CloudAnswer({ cloud, onRetry }: { cloud: CloudState; onRetry: ()
 
   if (cloud.phase === 'error' && cloud.error) {
     const copy = ERROR_COPY[cloud.error.code];
+    // The same request would be refused again (not offered on this plan, or too long): no retry button.
+    const retryable = cloud.error.code !== 'cloud-unavailable' && cloud.error.code !== 'too-long';
     return (
       <Callout tone="error" title={copy.title}>
         <p>{copy.body}</p>
-        <div>
-          <Button onClick={onRetry}>Try again</Button>
-        </div>
+        {retryable && (
+          <div>
+            <Button onClick={onRetry}>Try again</Button>
+          </div>
+        )}
       </Callout>
     );
   }
