@@ -30,9 +30,11 @@ export function getAi(): AI | null {
   // App Check is required by Firebase AI Logic.
   // Local development uses a debug token (printed once in the browser console; register it in the Firebase console).
   // The hosted site uses the reCAPTCHA v3 provider.
-  if (env.DEV) {
+  // The token lives only in .env.development.local (never read by a production build). It is written as a direct
+  // `import.meta.env.X` access inside an `import.meta.env.DEV` branch so the bundler drops it from production builds.
+  if (import.meta.env.DEV) {
     (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN?: boolean | string }).FIREBASE_APPCHECK_DEBUG_TOKEN =
-      env.VITE_APPCHECK_DEBUG_TOKEN || true;
+      import.meta.env.VITE_APPCHECK_DEBUG_TOKEN || true;
   }
   initializeAppCheck(app, {
     provider: new ReCaptchaV3Provider(env.VITE_RECAPTCHA_SITE_KEY || 'debug-only-no-site-key'),

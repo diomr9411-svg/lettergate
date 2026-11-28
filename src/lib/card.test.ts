@@ -10,12 +10,22 @@ const sampleJson = JSON.stringify({
   amounts: [{ amount: '55.08' }],
 });
 
+const sender = (s: string) => parseCard(JSON.stringify({ letter_kind: 'other', sender: s, deadlines: [], amounts: [] })).sender;
+
 describe('parseCard', () => {
   it('reads a normal answer and fixes dates and amounts', () => {
     const card = parseCard(sampleJson);
     expect(card.letter_kind).toBe('payment reminder');
     expect(card.deadlines).toEqual([{ date: '2026-12-09' }]);
     expect(card.amounts).toEqual([{ amount: 55.08, currency: 'EUR' }]);
+  });
+
+  it('keeps only the organisation when the model returns the whole letterhead as sender', () => {
+    expect(sender('Kreisverwaltung Musterkreis\nAusländerbehörde\nBeispielplatz 1\n99999 Musterstadt')).toBe('Kreisverwaltung Musterkreis');
+    expect(sender('Kreisverwaltung Musterkreis Ausländerbehörde Beispielplatz 1 99999 Musterstadt')).toBe('Kreisverwaltung Musterkreis Ausländerbehörde');
+    expect(sender('Beitragsservice')).toBe('Beitragsservice');
+    expect(sender('Hauptstraße 5 Beitragsservice')).toBe(''); // a letterhead that starts with the street: better no sender than a wrong one
+    expect(sender('')).toBe('');
   });
 
   it('maps an unknown kind to "other" and drops bad dates and amounts', () => {

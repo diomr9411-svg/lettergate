@@ -31,6 +31,23 @@ What this means for this project:
 
 Source: https://aistudio.google.com/docs/terms (redirect target of https://ai.google.dev/gemini-api/terms).
 
+## What happened when the cloud steps were run (Fri 27 Nov 2026, evening, German time)
+
+The author's Firebase project (Spark plan, Gemini Developer API enabled through Firebase AI Logic, App Check with a debug token) was called from the local dev build, using only fictional sample letters.
+
+| Call | Mode | Result |
+|---|---|---|
+| First "Read with the cloud" (masked text, 1,034 characters) | `PREFER_IN_CLOUD` | Answered by the cloud in 1.9 s; correct deadline and proof sentence; ledger "prefer in-cloud, 1,034 characters sent" |
+| "Explain this letter" (masked text) | `ONLY_IN_CLOUD` | **Failed** every time (3 of 3): HTTP 403, "The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier." |
+| Cloud read again, a few minutes later | `PREFER_IN_CLOUD` | The cloud refused (same 403) and the SDK **fell back to the on-device model**, which answered in 15.5 s. The ledger labels this "on device" because that is where the text was read |
+
+What this means:
+
+- The refusal is about the project's plan, not about App Check. Until this was found the app showed "App Check did not pass" for it; that was wrong and is fixed (new error code `cloud-unavailable`, with a test).
+- It fits the standing term above: the free Gemini tier is not offered for a project like this one (the author is in Germany). Why the very first call worked is not known; it may be a short window after the API was enabled. The 403 has been consistent since.
+- Without a paid plan (a billing account) the cloud-only steps cannot be offered, and the hosted app cannot count on the cloud being available to judges. The on-device steps and the `PREFER_IN_CLOUD` fall-back to the device do not depend on it.
+- The refused calls did carry the masked fictional text to Google's servers; Google declined to process it. `PREFER_IN_CLOUD` always tries the cloud first, so the ledger now counts the masked text as sent for that step even when the answer comes from the device (it counts 0 only when the browser is offline). Before this fix the ledger showed 0 characters in that case, which under-counted. The raw letter was never part of any cloud-capable call.
+
 ## Not covered
 
 - Photos and scans are not supported, so no image data is handled.

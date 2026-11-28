@@ -38,14 +38,15 @@ export type RouterErrorCode =
   | 'offline'
   | 'quota'
   | 'app-check'
+  | 'cloud-unavailable'
   | 'bad-answer'
   | 'timeout'
   | 'cloud-failed';
 
 export class RouterError extends Error {
   readonly code: RouterErrorCode;
-  constructor(code: RouterErrorCode, message: string) {
-    super(message);
+  constructor(code: RouterErrorCode, message: string, cause?: unknown) {
+    super(message, cause === undefined ? undefined : { cause });
     this.name = 'RouterError';
     this.code = code;
   }
@@ -83,13 +84,16 @@ const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine ===
 export function toRouterError(err: unknown): RouterError {
   if (err instanceof RouterError) return err;
   const message = err instanceof Error ? err.message : String(err);
-  if (err instanceof DOMException && err.name === 'AbortError') return new RouterError('timeout', 'The step took too long and was stopped.');
-  if (/quota|429|resource.?exhausted|rate.?limit/i.test(message)) return new RouterError('quota', 'The free cloud quota is used up for now.');
-  if (/app.?check|appcheck|permission.?denied|403/i.test(message)) return new RouterError('app-check', 'The cloud refused this browser (App Check).');
-  if (/not valid json|wrong shape/i.test(message)) return new RouterError('bad-answer', message);
-  if (isOffline()) return new RouterError('offline', 'You are offline.');
-  if (/failed to fetch|network|load failed/i.test(message)) return new RouterError('offline', 'The cloud could not be reached.');
-  return new RouterError('cloud-failed', message);
+  if (err instanceof DOMException && err.name === 'AbortError') return new RouterError('timeout', 'The step took too long and was stopped.', err);
+  if (/quota|429|resource.?exhausted|rate.?limit/i.test(message)) return new RouterError('quota', 'The free cloud quota is used up for now.', err);
+  // Google answers 403 "free tier is not available for this project" when the free Gemini API is not offered
+  // (for example for projects in the EEA, Switzerland or the UK). It is a plan problem, not an App Check problem.
+  if (/free tier is not available|set up billing|billing/i.test(message)) return new RouterError('cloud-unavailable', 'The cloud is not available on the free plan here.', err);
+  if (/app.?check|appcheck|permission.?denied|403/i.test(message)) return new RouterError('app-check', 'The cloud refused this browser (App Check).', err);
+  if (/not valid json|wrong shape/i.test(message)) return new RouterError('bad-answer', message, err);
+  if (isOffline()) return new RouterError('offline', 'You are offline.', err);
+  if (/failed to fetch|network|load failed/i.test(message)) return new RouterError('offline', 'The cloud could not be reached.', err);
+  return new RouterError('cloud-failed', message, err);
 }
 
 /** Is Chrome's on-device model ready, downloadable, or missing? */

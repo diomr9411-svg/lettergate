@@ -146,12 +146,15 @@ export function useLetterGate() {
         entries.push({ id: 1, step: 'Hide personal data', where: 'rules', charsSent: 0, itemsBlocked: m.items.length, ms: performance.now() - t0 });
         const out = await readWithCloud(m.masked);
         if (id !== runId.current) return;
+        // PREFER_IN_CLOUD tries the cloud first, so the masked text leaves the device even when the cloud then
+        // refuses and the SDK falls back to the on-device model. Only when we are offline can nothing have left.
+        const reachable = typeof navigator === 'undefined' || navigator.onLine !== false;
         entries.push({
           id: 2,
           step: 'Read the letter',
           where: out.where,
-          mode: out.mode,
-          charsSent: out.where === 'in_cloud' ? m.masked.length : 0,
+          mode: out.where === 'on_device' ? `${out.mode}, cloud not used, read on device` : out.mode,
+          charsSent: reachable ? m.masked.length : 0,
           itemsBlocked: m.items.length,
           ms: out.ms,
         });

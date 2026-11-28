@@ -65,6 +65,22 @@ export function toIsoDate(input: string): string {
   return s;
 }
 
+const STREET_WORD = /(stra(ß|ss)e|str\.|platz|weg|allee|gasse|ring|damm|ufer)$/i;
+
+/**
+ * The small on-device model sometimes returns the whole letterhead as "sender" (name, then street, postcode, town).
+ * Keep only the organisation: first line, cut at the first word with a digit (house number or postcode),
+ * and drop the street word just before it. Seen on 27 Nov 2026 with the hosted app.
+ */
+export function cleanSender(raw: string): string {
+  const firstLine = raw.split(/\r?\n/).map((l) => l.trim()).find((l) => l !== '') ?? '';
+  const words = firstLine.split(/\s+/);
+  const digitAt = words.findIndex((w) => /\d/.test(w));
+  if (digitAt <= 0) return words.join(' ').slice(0, 80);
+  const end = STREET_WORD.test(words[digitAt - 1] ?? '') ? digitAt - 1 : digitAt;
+  return words.slice(0, end).join(' ').slice(0, 80);
+}
+
 /** Turns the model's JSON text into a LetterCard. Throws an Error with a plain message if it cannot. */
 export function parseCard(raw: string): LetterCard {
   let data: unknown;
@@ -88,7 +104,7 @@ export function parseCard(raw: string): LetterCard {
 
   return {
     letter_kind: (LETTER_KINDS as readonly string[]).includes(kind) ? kind : 'other',
-    sender: str(data.sender),
+    sender: cleanSender(str(data.sender)),
     deadlines,
     amounts,
   };

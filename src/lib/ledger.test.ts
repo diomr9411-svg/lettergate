@@ -45,6 +45,16 @@ describe('toRouterError', () => {
     expect(toRouterError(new Error('something else')).code).toBe('cloud-failed');
   });
 
+  it('tells "free tier not available" (403 from Google, seen on 27 Nov 2026) apart from an App Check refusal', () => {
+    const google403 = new Error(
+      'AI: Error fetching from https://firebasevertexai.googleapis.com/v1beta/projects/x/models/y:generateContent: [403 ] The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier. (AI/fetch-error)',
+    );
+    const mapped = toRouterError(google403);
+    expect(mapped.code).toBe('cloud-unavailable');
+    expect(mapped.cause).toBe(google403);
+    expect(toRouterError(new Error('[403 ] App Check token is invalid')).code).toBe('app-check');
+  });
+
   it('keeps an existing RouterError', () => {
     const err = new RouterError('offline', 'You are offline.');
     expect(toRouterError(err)).toBe(err);

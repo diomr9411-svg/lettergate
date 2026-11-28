@@ -4,6 +4,8 @@
 
 Built for the #BuildHybridAI 2026 hackathon with **Firebase AI Logic hybrid inference**: the AI on your device (Gemini Nano in Chrome) reads the letter; the cloud (Gemini) is used only when you ask for deeper help, and it only ever sees masked text.
 
+**Live app:** https://lettergate-f666f.web.app (Chrome on a desktop computer; the first time, Chrome downloads its on-device model, a few GB).
+
 > All sample letters in `public/samples/` are fictional. Do not add real letters to this repository.
 
 ## The problem
@@ -44,7 +46,7 @@ Why this split: reading a letter is a small, private, frequent task, so it runs 
 
 ## Results
 
-Measured with `eval.html` on a 2015 laptop (Intel i7-6820HQ, 4 cores, no usable GPU), five fictional letters, on-device only:
+Measured with `eval.html` on a 2015 laptop (Intel i7-6820HQ, 4 cores, no usable GPU), five fictional letters, on-device only. The same five-of-five accuracy was measured again on the hosted site through the Firebase SDK on 28 Nov 2026 (see `docs/EVAL_RESULT.md`):
 
 | Metric | Result |
 |---|---|
@@ -53,7 +55,7 @@ Measured with `eval.html` on a 2015 laptop (Intel i7-6820HQ, 4 cores, no usable 
 | Proof sentence found for every shown date and amount | 5 of 5 |
 | Reader's own personal data hidden | 5 of 5 |
 | Names of other people hidden | 3 of 3 |
-| Average time per letter | 21.8 s |
+| Average time per letter | 21.8 s direct from Chrome's model; 42.8 s through the Firebase SDK on the hosted site (31 to 67 s per letter). On a bad hour the same laptop needed 80 to 100 s |
 
 These are small, author-written letters and the checks were tuned on them. See [`docs/EVAL_RESULT.md`](docs/EVAL_RESULT.md) for the full table, the history and the limits, and [`docs/G1_RESULT.md`](docs/G1_RESULT.md) for the first test of Gemini Nano on German letters.
 
@@ -65,14 +67,16 @@ Needs Node 20 or newer and Chrome desktop 139 or newer (Chrome 149+ for German i
 npm install
 npm run dev          # http://localhost:5173
 npm run check        # types, lint with accessibility rules, UI rules, tests
-npm test             # 97 tests: masking, evidence, wording, colour contrast
+npm test             # 110 tests: masking, evidence, wording, router privacy rule, colour contrast
 ```
 
 The first time, click "Download" in the header: Chrome downloads Gemini Nano once (a few GB). Then open `/eval.html` to reproduce the results table.
 
 ### Cloud steps (optional)
 
-Reading and masking work with the on-device model alone. For the "deeper help" step and for browsers without an on-device model, create a free Firebase project, add a web app, enable **Firebase AI Logic** with the Gemini Developer API (no billing needed), copy `.env.example` to `.env` and fill it in. App Check is required by Firebase AI Logic: in development the app prints a debug token to the browser console, which you register under Security > App Check > Apps > Manage debug tokens. The hosted build uses the reCAPTCHA v3 provider (`VITE_RECAPTCHA_SITE_KEY`). Never commit `.env` or a debug token.
+Reading and masking work with the on-device model alone. For the "deeper help" step and for browsers without an on-device model, create a Firebase project, add a web app, enable **Firebase AI Logic** with the Gemini Developer API, copy `.env.example` to `.env` and fill it in. App Check is required by Firebase AI Logic: in development the app prints a debug token to the browser console, which you register under Security > App Check > Apps > Manage debug tokens and keep in `.env.development.local` (git-ignored, and never read by a production build; `npm run check:bundle` fails if a token ends up in `dist`). The hosted build uses the reCAPTCHA v3 provider (`VITE_RECAPTCHA_SITE_KEY`). Never commit `.env` or a debug token.
+
+**What we saw when we ran the cloud steps (27 Nov 2026, free Spark plan, project owner in Germany).** The first cloud read worked (1.9 s). After that Google refused every cloud call with `403: The Gemini API free tier is not available for this project ... set up billing`. `ONLY_IN_CLOUD` (deeper help) then failed every time, and `PREFER_IN_CLOUD` fell back to the on-device model by itself (15.5 s). So the "no billing needed" route may not be open to projects in the EEA, Switzerland or the UK; a billing account is needed there. The app shows a clear "Cloud help is not available here" message and keeps working on the device. Details and the exact table: [`docs/PRIVACY.md`](docs/PRIVACY.md).
 
 ## Project layout
 
@@ -93,7 +97,7 @@ docs/                 DESIGN.md, EVAL_RESULT.md, G1_RESULT.md
 
 ## Limits
 
-- **The optional cloud steps use Google's free Gemini API.** Google's terms for free use let Google use submitted text to improve its products, and say that only paid services may be used when an app is made available to users in the EEA, Switzerland or the UK. Reading, masking and the calendar file never use it. See [`docs/PRIVACY.md`](docs/PRIVACY.md); `VITE_CLOUD_ENABLED=false` builds an on-device-only version.
+- **The optional cloud steps use Google's Gemini API, and on the free plan they were refused for the author's project (see above).** Google's terms for free use let Google use submitted text to improve its products, and say that only paid services may be used when an app is made available to users in the EEA, Switzerland or the UK. Reading, masking and the calendar file never use it. The cloud half of the hybrid design is therefore built and tested only as far as described above (one successful cloud read, refusals after that). See [`docs/PRIVACY.md`](docs/PRIVACY.md); `VITE_CLOUD_ENABLED=false` builds an on-device-only version.
 - Not legal advice. LetterGate says what a letter says. It does not calculate legal deadlines.
 - Text only for now. Photos and scans are not supported.
 - Tested on five fictional letters (see Results). Other senders and layouts may need more rules.

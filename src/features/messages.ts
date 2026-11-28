@@ -28,6 +28,10 @@ export const ERROR_COPY: Record<RouterErrorCode, ErrorCopy> = {
     title: 'The cloud refused this browser',
     body: 'The security check (App Check) did not pass. Reload the page and try again.',
   },
+  'cloud-unavailable': {
+    title: 'Cloud help is not available here',
+    body: 'Google does not offer its free Gemini tier for this project (the free tier is not offered in Germany, the rest of the EEA, Switzerland and the UK). Reading on your device still works. Nothing was sent.',
+  },
   'bad-answer': {
     title: 'The answer did not have the expected shape',
     body: 'Nothing was lost. Try again; a shorter letter text can help.',
@@ -42,14 +46,15 @@ export const ERROR_COPY: Record<RouterErrorCode, ErrorCopy> = {
   },
 };
 
-/** True when there is nothing the reader can press to fix this error (no model to download, no cloud). */
+/** True when there is nothing the reader can press to fix this error (no model to download, no cloud on this plan). */
 export function isDeadEnd(code: RouterErrorCode, nano: NanoAvailability): boolean {
+  if (code === 'cloud-unavailable') return true;
   return code === 'no-on-device-model' && nano !== 'downloadable' && nano !== 'downloading';
 }
 
 /** The text for an error; "no on-device model" reads differently when the browser cannot download one at all. */
 export function errorCopy(code: RouterErrorCode, nano: NanoAvailability): ErrorCopy {
-  if (isDeadEnd(code, nano)) {
+  if (code === 'no-on-device-model' && isDeadEnd(code, nano)) {
     return {
       title: 'This browser cannot run the AI on your device',
       body: 'Use Chrome on a desktop computer (version 139 or newer). Reading with the cloud needs this build to be set up with Firebase. Nothing was sent anywhere.',
