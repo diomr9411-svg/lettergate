@@ -61,6 +61,19 @@ Also found on the hosted page: the small model sometimes returned the whole lett
 
 The one miss was letter 5. The model wrote the sums `1.826,12` and `1.440,00` as `1.82612` and `1.44` (it kept the thousands dot as a decimal point), so the page would have shown €1.83 and €1.44 with "Not found in the letter". The same code check that already guards dates now also repairs this exact slip: a sum that is nowhere in the letter, but is exactly such a misreading of a sum that is in it, is replaced by the letter's figure, and the card says "The AI first wrote €1.83. That did not match the letter, so the figure from the letter is shown." With that repair the same saved answer gives 5/5 (`src/lib/recorded.test.ts`). This run is saved unedited as the recorded examples (`public/samples/recorded.json`), so the slip is part of the demo, not hidden from it. The first read of that session took longer than later ones, see above.
 
+### Does warming up the model help? A fresh browser profile? (Sat 28 Nov 2026, evening German time)
+
+**Warm-up experiment.** Idea: load Chrome's on-device model while the reader is still choosing a letter, so the first read is not slow. I built it (a one-word prompt at page load, no letter text), then measured it on the live site after the model had been idle for 25 to 30 minutes:
+
+| Run | First read |
+|---|---|
+| No warm-up (`eval.html`, cold model) | 68.8 s (then 60.7, 60.1, 29.0, 27.2 s for letters 2 to 5) |
+| With warm-up (warm-up had run for 98 s before the click) | **102.7 s** |
+
+The warm-up run was not faster. It was inside the range seen before the warm-up existed (68.8 to 107 s), so one run each cannot show a benefit, and it loads a multi-GB model into memory for anyone who only opens the page. **I removed the warm-up** (git: the revert of `fa9733c`). What the numbers do show: after a pause the first two or three reads on this laptop took 60 to 100 s and later ones 27 to 29 s, and the page now says so while a read runs (a note with a timer appears after 8 s). Accuracy in the control run: deadlines 5/5, main amount 4/4, proof sentences 5/5, own data hidden 5/5, other names 3/3, 0 characters sent.
+
+**Fresh Chrome profile** (new empty profile, Chrome 158, no flags set). The page loaded, Chrome reported the model as "downloadable", the page showed "On-device AI needs a one-time download" with a Download button and kept "Read the letter" locked. The download took about 12 minutes on this connection (4.2 GB on disk), then the page switched to "On-device AI ready" by itself. The first read of the Residence permit sample took 70.0 s and gave the right deadline (15 December 2026) and proof sentence, "only on-device, 0 characters sent". Other browsers than Chrome were not tested; they show the recorded example instead (see `docs/PRIVACY.md`).
+
 ## Limits of this result (read before quoting it)
 
 - Five letters, written by the author, all in clean text. The code rules were tuned on these same letters, so the numbers are optimistic for other letters.

@@ -12,6 +12,7 @@ import { EnvStatus } from './features/EnvStatus';
 import { LedgerPanel } from './features/LedgerPanel';
 import { LetterInput } from './features/LetterInput';
 import { PrivacyPanel } from './features/PrivacyPanel';
+import { ReadingNote } from './features/ReadingNote';
 import { ResultCard } from './features/ResultCard';
 import { errorCopy, isDeadEnd } from './features/messages';
 import { SAMPLES } from './features/samples';
@@ -111,6 +112,7 @@ export function App() {
                 label={g.readMode === 'device' ? 'Reading the letter on your device' : 'Reading the letter with the masked text'}
                 tall
               />
+              {g.readMode === 'device' && <ReadingNote />}
             </SectionCard>
           )}
 
