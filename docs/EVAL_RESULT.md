@@ -74,6 +74,10 @@ The warm-up run was not faster. It was inside the range seen before the warm-up 
 
 **Fresh Chrome profile** (new empty profile, Chrome 158, no flags set). The page loaded, Chrome reported the model as "downloadable", the page showed "On-device AI needs a one-time download" with a Download button and kept "Read the letter" locked. The download took about 12 minutes on this connection (4.2 GB on disk), then the page switched to "On-device AI ready" by itself. The first read of the Residence permit sample took 70.0 s and gave the right deadline (15 December 2026) and proof sentence, "only on-device, 0 characters sent". Other browsers than Chrome were not tested; they show the recorded example instead (see `docs/PRIVACY.md`).
 
+### Sample deadlines moved to January 2027 (Sun 29 Nov 2026)
+
+The judging period of the hackathon is 10 to 16 December, and three sample letters had deadlines on 9, 10 and 15 December, so they would have shown "days ago" while being judged. The deadlines of letters 1 to 3 are now 15 January, 12 January and 20 January 2027 (the permit in letter 1 is now valid until 31 March 2027 so the letter still makes sense). Letters 4 (15 Feb 2027) and 5 (31 Dec 2026) were not changed. The gold answers and tests were updated, and the saved answers for letters 1 to 3 were recorded again on the real model: `eval.html`, local dev server, direct path, 29 Nov 2026: deadlines 5/5, main amount 4/4, proof sentences 5/5, own personal data hidden 5/5, other names 3/3, average 32.1 s per letter (24.6 to 42.1 s). Each saved answer now carries its own recording day. In this run the model again wrote letter 5's sums as 1.82612 and 1.440, so that slip is repeatable, not a one-off; the code still corrects it. A first run of the same day (four letters seen, all correct) was lost when the browser tab stopped responding, so this second run is the one saved.
+
 ## Limits of this result (read before quoting it)
 
 - Five letters, written by the author, all in clean text. The code rules were tuned on these same letters, so the numbers are optimistic for other letters.

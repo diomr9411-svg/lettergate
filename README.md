@@ -69,7 +69,7 @@ Needs Node 20 or newer and Chrome desktop 139 or newer (Chrome 149+ for German i
 npm install
 npm run dev          # http://localhost:5173
 npm run check        # types, lint with accessibility rules, UI rules, tests
-npm test             # 130 tests: masking, evidence, wording, router privacy rule, recorded examples, colour contrast
+npm test             # 131 tests: masking, evidence, wording, router privacy rule, recorded examples, colour contrast
 ```
 
 The first time, click "Download" in the header: Chrome downloads Gemini Nano once (a few GB). Then open `/eval.html` to reproduce the results table.

@@ -11,11 +11,12 @@ import { parseFound } from './prompts';
 import type { OnDeviceRead, StepOutcome } from './router';
 
 export interface Recording {
-  /** Day of the recording, YYYY-MM-DD. */
+  /** Day of the recording, YYYY-MM-DD, for every letter that does not carry its own day. */
   recordedOn: string;
   /** What it was recorded with, in plain words. */
   setup: string;
-  letters: Record<string, { rawAnswer: string; seconds: number }>;
+  /** `recordedOn` on a letter is its own day: letters whose text changed later were recorded again on a later day. */
+  letters: Record<string, { rawAnswer: string; seconds: number; recordedOn?: string }>;
 }
 
 /** Turns the saved answer for `file` into the same outcome a live on-device read gives. Null if there is none. */
@@ -26,7 +27,7 @@ export function fromRecording(recording: Recording, file: string, letter: string
   return {
     value: { card: parseCard(entry.rawAnswer), persons, rawAnswer: entry.rawAnswer },
     where: 'recorded',
-    mode: `recorded on ${recording.recordedOn}`,
+    mode: `recorded on ${entry.recordedOn ?? recording.recordedOn}`,
     ms: entry.seconds * 1000,
   };
 }

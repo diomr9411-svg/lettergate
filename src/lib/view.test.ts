@@ -12,24 +12,24 @@ const card = (kind: string, sender: string, dates: string[], amounts: number[]) 
   parseCard(JSON.stringify({ letter_kind: kind, sender, deadlines: dates.map((date) => ({ date })), amounts: amounts.map((amount) => ({ amount })) }));
 
 describe('buildView on the five sample letters', () => {
-  it('L1 residence permit office: documents by 15 Dec, permit valid until 31 Dec is not an action', () => {
+  it('L1 residence permit office: documents by 15 Jan, permit valid until 31 Mar is not an action', () => {
     const v = buildView(
-      card('request for documents', 'Ausländerbehörde', ['2026-12-31', '2026-12-15'], []),
+      card('request for documents', 'Ausländerbehörde', ['2027-03-31', '2027-01-15'], []),
       letter('L1_auslaenderbehoerde.txt'),
       NOW,
     );
-    expect(v.actions).toEqual(['Send the documents the letter asks for by 15 December 2026']);
+    expect(v.actions).toEqual(['Send the documents the letter asks for by 15 January 2027']);
     expect(v.deadlines.map((d) => [d.date, d.label, d.isAction])).toEqual([
-      ['2026-12-15', 'Send the documents', true],
-      ['2026-12-31', 'Valid until', false],
+      ['2027-01-15', 'Send the documents', true],
+      ['2027-03-31', 'Valid until', false],
     ]);
     expect(v.consequence).toContain('nach Aktenlage');
-    expect(v.deadlines[0].days).toBe(20);
+    expect(v.deadlines[0].days).toBe(51);
   });
 
   it('L2 health insurance: finds the total even when the model listed only the monthly amount', () => {
-    const v = buildView(card('official decision', 'Musterkasse', ['2026-12-10'], [135.7]), letter('L2_krankenkasse_bescheid.txt'), NOW);
-    expect(v.actions).toEqual(['Pay €814.20 by 10 December 2026']);
+    const v = buildView(card('official decision', 'Musterkasse', ['2027-01-12'], [135.7]), letter('L2_krankenkasse_bescheid.txt'), NOW);
+    expect(v.actions).toEqual(['Pay €814.20 by 12 January 2027']);
     expect(v.amounts.map((a) => [a.amount, a.label])).toEqual([
       [135.7, 'Monthly amount'],
       [814.2, 'Total'],
@@ -39,9 +39,9 @@ describe('buildView on the five sample letters', () => {
   });
 
   it('L3 broadcasting fee: drops the date of the letter that the model wrongly listed as a deadline', () => {
-    const v = buildView(card('payment reminder', 'Rundfunk-Beitragsservice', ['2026-12-09', '2026-11-24'], [55.08, 8]), letter('L3_rundfunkbeitrag_erinnerung.txt'), NOW);
-    expect(v.deadlines.map((d) => d.date)).toEqual(['2026-12-09']);
-    expect(v.actions).toEqual(['Pay €55.08 by 9 December 2026']);
+    const v = buildView(card('payment reminder', 'Rundfunk-Beitragsservice', ['2027-01-20', '2026-11-24'], [55.08, 8]), letter('L3_rundfunkbeitrag_erinnerung.txt'), NOW);
+    expect(v.deadlines.map((d) => d.date)).toEqual(['2027-01-20']);
+    expect(v.actions).toEqual(['Pay €55.08 by 20 January 2027']);
     expect(v.amounts.map((a) => a.label)).toEqual(['Open amount', 'Late surcharge']);
   });
 
@@ -61,8 +61,8 @@ describe('buildView on the five sample letters', () => {
 describe('buildView when the model picks the wrong date', () => {
   it('L2: the start of the billing period is not a deadline; the date after "bis zum" is found by code', () => {
     const v = buildView(card('cost statement', 'Musterkasse', ['2026-10-01'], []), letter('L2_krankenkasse_bescheid.txt'), NOW);
-    expect(v.deadlines.map((d) => d.date)).toEqual(['2026-12-10']);
-    expect(v.actions).toEqual(['Pay €814.20 by 10 December 2026']);
+    expect(v.deadlines.map((d) => d.date)).toEqual(['2027-01-12']);
+    expect(v.actions).toEqual(['Pay €814.20 by 12 January 2027']);
     expect(v.amounts.map((a) => a.amount)).toEqual([814.2]);
   });
 

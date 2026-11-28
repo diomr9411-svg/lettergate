@@ -61,6 +61,17 @@ describe('recorded examples (real on-device answers, replayed through the real p
     expect(view.actions).toEqual(['Pay €386.12 by 31 December 2026']);
   });
 
+  it('a letter recorded on a later day says its own day, the others say the day of the file', () => {
+    const answer = JSON.stringify({ letter_kind: 'payment request', sender: 'X', deadlines: [{ date: '2027-01-12' }], amounts: [], persons: [] });
+    const mixed: Recording = {
+      recordedOn: '2026-11-28',
+      setup: 'test',
+      letters: { 'old.txt': { rawAnswer: answer, seconds: 1 }, 'new.txt': { rawAnswer: answer, seconds: 2, recordedOn: '2026-11-29' } },
+    };
+    expect(fromRecording(mixed, 'old.txt', 'Hallo')?.mode).toBe('recorded on 2026-11-28');
+    expect(fromRecording(mixed, 'new.txt', 'Hallo')?.mode).toBe('recorded on 2026-11-29');
+  });
+
   it('returns null for a letter that has no recording', () => {
     expect(fromRecording(recording, 'my-own-letter.txt', 'Hallo')).toBeNull();
   });

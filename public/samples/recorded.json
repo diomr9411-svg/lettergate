@@ -1,18 +1,21 @@
 {
   "recordedOn": "2026-11-28",
-  "setup": "Gemini Nano in Chrome, called through Firebase AI Logic (ONLY_ON_DEVICE), on the author's 2015 laptop (Intel i7-6820HQ, no usable GPU). One run per letter, nothing picked or edited. Letter 5 shows a real model slip: it wrote 1.82612 for 1.826,12.",
+  "setup": "Gemini Nano in Chrome, called through Firebase AI Logic (ONLY_ON_DEVICE), on the author's 2015 laptop (Intel i7-6820HQ, no usable GPU). One run per letter, nothing picked or edited. Letters 1 to 3 were recorded again on 29 Nov 2026 after their deadlines were moved to January 2027 (each letter carries its own day); letters 4 and 5 are from 28 Nov 2026. Letter 5 shows a real model slip: it wrote 1.82612 for 1.826,12 (it did the same again on 29 Nov).",
   "letters": {
     "L1_auslaenderbehoerde.txt": {
-      "seconds": 37.1,
-      "rawAnswer": "{\"letter_kind\": \"request for documents\", \"sender\": \"Kreisverwaltung Musterkreis Ausländerbehörde\", \"deadlines\": [{\"date\": \"2026-12-15\"}], \"amounts\": [], \"persons\": [\"Frau Ananya Rao-Beispiel\", \"Frau Muster\"]}"
+      "seconds": 42.1,
+      "rawAnswer": "{\"letter_kind\": \"request for documents\", \"sender\": \"Kreisverwaltung Musterkreis Ausländerbehörde\", \"deadlines\": [{\"date\": \"2027-01-15\"}], \"amounts\": [], \"persons\": [\"Frau Ananya Rao-Beispiel\", \"Frau Muster\", \"K. Muster\"]}",
+      "recordedOn": "2026-11-29"
     },
     "L2_krankenkasse_bescheid.txt": {
-      "seconds": 33.4,
-      "rawAnswer": "{\"letter_kind\": \"payment request\", \"sender\": \"Musterkasse - Krankenkasse für Studierende\", \"deadlines\": [{\"date\": \"2026-12-10\"}], \"amounts\": [{\"amount\": 135.70}, {\"amount\": 814.20}], \"persons\": [\"Daniel Beispielmann\"]}"
+      "seconds": 29.8,
+      "rawAnswer": "{\"letter_kind\": \"cost statement\", \"sender\": \"Musterkasse - Krankenkasse für Studierende\", \"deadlines\": [{\"date\": \"2027-01-12\"}], \"amounts\": [{\"amount\": 135.70}, {\"amount\": 814.20}], \"persons\": [\"Herrn Daniel Beispielmann\"]}",
+      "recordedOn": "2026-11-29"
     },
     "L3_rundfunkbeitrag_erinnerung.txt": {
-      "seconds": 31.9,
-      "rawAnswer": "{\"letter_kind\": \"payment reminder\", \"sender\": \"Rundfunk-Beitragsservice (Beispiel)\", \"deadlines\": [{\"date\": \"2026-12-09\"}], \"amounts\": [{\"amount\": 55.08}], \"persons\": [\"Frau Priya Beispiel\"]}"
+      "seconds": 35,
+      "rawAnswer": "{\n  \"letter_kind\": \"payment reminder\",\n  \"sender\": \"Rundfunk-Beitragsservice\",\n  \"deadlines\": [\n    {\n      \"date\": \"2027-01-20\"\n    }\n  ],\n  \"amounts\": [\n    {\n      \"amount\": 55.08\n    },\n    {\n      \"amount\": 8.00\n    }\n  ],\n  \"persons\": [\n    \"Frau Priya Beispiel\"\n  ]\n}",
+      "recordedOn": "2026-11-29"
     },
     "L4_hochschule_rueckmeldung.txt": {
       "seconds": 41.2,
